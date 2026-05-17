@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="tr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>LENS - Dijital Dünyayı Doğru Gör</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <nav>
+            <div class="logo">LENS</div>
+            <button onclick="showSection('home')" id="btn-home" class="active">
+                🏠 Giriş
+            </button>
+            <button onclick="showSection('ai-filter')" id="btn-ai-filter">
+                🤖 AI Filtresi
+            </button>
+            <button onclick="showSection('lie-detector')" id="btn-lie-detector">
+                🔍 Yalan Dedektörü
+            </button>
+            <button onclick="showSection('share-brake')" id="btn-share-brake">
+                🛑 Paylaşım Freni
+            </button>
+            <button onclick="showSection('quiz')" id="btn-quiz">✍️ Quiz</button>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span>🌓</span> Temayı Değiştir
+            </button>
+        </nav>
+
+        <main>
+            <section id="home" class="section active">
+                <div class="card">
+                    <h2>Hoş Geldin!</h2>
+                    <p>
+                        Dezenformasyon dünyasında gerçeği bulmak bir beceridir.
+                        LENS, gençler için tasarlanmış bir doğrulama rehberidir.
+                    </p>
+                </div>
+            </section>
+
+            <section id="ai-filter" class="section">
+                <div class="card">
+                    <h2>AI Filtresi</h2>
+                    <p>Yapay zeka içeriklerini ayırt etmek için ipuçları:</p>
+                    <ul>
+                        <li>Görsellerde el ve parmak detaylarını incele.</li>
+                        <li>
+                            Arka plandaki yazıların anlamsız olup olmadığına
+                            bak.
+                        </li>
+                        <li>Seslerdeki yapay ritim bozukluklarını dinle.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="lie-detector" class="section">
+                <div class="card">
+                    <h2>Yalan Dedektörü</h2>
+                    <p>Şüpheli haberi otopsi masasına yatır.</p>
+                    <input
+                        type="text"
+                        id="lie-input"
+                        placeholder="Haber linkini veya metni buraya yapıştır..."
+                    />
+                    <button class="btn-action" onclick="analyzeLie()">
+                        ChatGPT ile Analiz Et
+                    </button>
+                </div>
+            </section>
+
+            <section id="share-brake" class="section">
+                <div class="card">
+                    <h2>Paylaşım Freni</h2>
+                    <p>
+                        Bir içeriği paylaşmadan önce otokontrol yap. Tüm
+                        sorulara güvenli yanıtları vermeden paylaşım yapamazsın!
+                    </p>
+
+                    <div id="brake-questions-container"></div>
+
+                    <div
+                        id="share-result-container"
+                        style="
+                            display: none;
+                            margin-top: 20px;
+                            padding-top: 15px;
+                            border-top: 1px solid var(--border);
+                        "
+                    >
+                        <p id="share-final-message"></p>
+                        <button
+                            id="final-share-btn"
+                            class="btn-action"
+                            disabled
+                        >
+                            Eminim, Paylaş
+                        </button>
+                        <button
+                            class="btn-option"
+                            onclick="resetBrake()"
+                            style="margin-left: 10px"
+                        >
+                            Baştan Başla
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="quiz" class="section">
+                <div class="card">
+                    <h2>Quiz</h2>
+                    <div id="quiz-container">
+                        <p id="question-text"></p>
+                        <div id="options-container" class="options-grid"></div>
+                        <button
+                            id="next-btn"
+                            class="btn-action"
+                            style="display: none; margin-top: 20px"
+                            onclick="loadQuiz()"
+                        >
+                            Sonraki Soru
+                        </button>
+                    </div>
+                    <div id="result-container" style="display: none">
+                        <h3 id="score-text"></h3>
+                        <button class="btn-action" onclick="resetQuiz()">
+                            Testi Tekrarla
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <div id="gpt-modal" class="modal">
+                <div class="modal-content card">
+                    <h3>ChatGPT PROMPT:</h3>
+                    <p>
+                        Lütfen aşağıdaki metni veya linki bir doğrulama uzmanı
+                        (fact-checker) gibi analiz et. Cevabında şu üç ana
+                        başlığa odaklan:
+                    </p>
+                    <ol>
+                        <li>
+                            <strong>Güvenilirlik Değerlendirmesi:</strong> Bu
+                            içeriğin güvenilir bir kaynaktan gelme olasılığı
+                            nedir?
+                        </li>
+                        <li>
+                            <strong>Kritik Analiz:</strong> İddiaları
+                            destekleyen kanıtlar neler? Manipülatif teknikler
+                            kullanılmış mı?
+                        </li>
+                        <li>
+                            <strong>Tavsiye:</strong> Kullanıcının atması
+                            gereken doğrulama adımları neler olmalıdır?
+                        </li>
+                    </ol>
+                    <p><strong>Analiz edilecek içerik:</strong></p>
+                    <blockquote
+                        id="modal-user-input"
+                        class="highlight"
+                        style="display: block; margin: 10px 0; padding: 10px"
+                    ></blockquote>
+
+                    <div class="modal-actions">
+                        <button
+                            id="btn-copy"
+                            class="btn-option"
+                            onclick="copyPrompt()"
+                        >
+                            📋 Kopyala
+                        </button>
+                        <button class="btn-option" onclick="closeModal()">
+                            Kapat
+                        </button>
+                        <button class="btn-action" onclick="goToChatGPT()">
+                            ChatGPT'ye Git ve Analiz Et
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <script src="script.js"></script>
+    </body>
+</html>
